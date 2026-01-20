@@ -24,19 +24,19 @@ const MapView = ({ places, center, userLocation }) => {
       : fallbackCenter
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-[32px] bg-white/80 p-6 shadow-[0_30px_60px_-35px_rgba(15,23,42,0.45)] backdrop-blur">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400">
             Map view
           </p>
-          <h3 className="mt-1 text-lg font-semibold text-slate-900">
+          <h3 className="mt-2 text-lg font-semibold text-slate-900">
             Nearby map
           </h3>
         </div>
         <span className="text-xs text-slate-400">OpenStreetMap</span>
       </div>
-      <div className="mt-4 h-64 w-full overflow-hidden rounded-xl bg-slate-100 md:h-72">
+      <div className="mt-4 h-[420px] w-full overflow-hidden rounded-[28px] bg-slate-100 shadow-inner md:h-[520px]">
         <MapContainer center={resolvedCenter} zoom={14} className="h-full w-full">
           <RecenterMap center={resolvedCenter} />
           <TileLayer
@@ -50,12 +50,15 @@ const MapView = ({ places, center, userLocation }) => {
           ) : null}
           {places.map((place) =>
             place.location ? (
-              <Marker
-                key={place.id}
-                position={[place.location.lat, place.location.lng]}
-              >
-                <Popup>{place.name}</Popup>
-              </Marker>
+            <Marker
+              key={place.id}
+              position={[place.location.lat, place.location.lng]}
+            >
+              <Popup>
+                <p className="font-semibold text-slate-900">{place.name}</p>
+                <p className="text-xs text-slate-600">{place.address}</p>
+              </Popup>
+            </Marker>
             ) : null,
           )}
         </MapContainer>

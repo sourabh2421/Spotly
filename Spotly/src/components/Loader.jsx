@@ -1,10 +1,10 @@
 const Loader = () => {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="space-y-5">
       {[...Array(4)].map((_, index) => (
         <div
           key={index}
-          className="animate-pulse rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+          className="animate-pulse rounded-[28px] bg-white/80 p-6 shadow-[0_24px_55px_-35px_rgba(15,23,42,0.45)]"
         >
           <div className="flex items-start justify-between">
             <div className="space-y-2">

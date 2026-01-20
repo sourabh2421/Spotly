@@ -12,7 +12,7 @@ const PlaceList = ({ places, loading, emptyMessage }) => {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="space-y-5">
       {places.map((place) => (
         <PlaceCard key={place.id} place={place} />
       ))}

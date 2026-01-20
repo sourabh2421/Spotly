@@ -148,102 +148,122 @@ const Home = () => {
   }, [places, minRating, maxDistance, openNow, sortOrder])
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-500">
-              NearWise
-            </p>
-            <h1 className="mt-2 text-2xl font-semibold text-slate-900 md:text-3xl">
-              Smart nearby places recommender
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-slate-500">
-              Pick a mood, tune your filters, and plan your next nearby visit.
-              Built to plug into live APIs soon.
-            </p>
-          </div>
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500">
-            <p className="font-semibold text-slate-700">Status</p>
-            <p className="mt-1">{statusCopy}</p>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#f7f7fb] text-slate-900">
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-indigo-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute right-0 top-10 h-80 w-80 rounded-full bg-sky-200/40 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-emerald-200/30 blur-3xl" />
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[280px_1fr]">
-        <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-          <Filters
-            minRating={minRating}
-            maxDistance={maxDistance}
-            openNow={openNow}
-            onMinRatingChange={setMinRating}
-            onMaxDistanceChange={setMaxDistance}
-            onOpenNowChange={setOpenNow}
-          />
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-3">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-12 pt-12 md:pt-16">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-2xl bg-white/80 shadow-xl shadow-indigo-200/40">
+                <img
+                  src="/spotly-icon.png"
+                  alt="Spotly logo"
+                  className="h-16 w-20 object-contain"
+                />
+              </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Location
+                <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-slate-400">
+                  Spotly
                 </p>
-                <p className="mt-1 text-sm text-slate-700">
-                  {locationMessage ||
-                    'We use your location to suggest nearby places.'}
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900 md:text-4xl">
+                  Discover places around you, effortlessly
+                </h1>
+                <p className="mt-2 max-w-2xl text-sm text-slate-500">
+                  Tell us your vibe and we’ll surface the best nearby options,
+                  curated in real time.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => requestCurrentLocation(false)}
-                className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600 hover:border-indigo-300 hover:bg-indigo-100"
-                disabled={locationStatus === 'loading'}
-              >
-                Use my current location
-              </button>
             </div>
-            <form onSubmit={handleManualSearch} className="mt-4 flex gap-2">
-              <input
-                value={manualQuery}
-                onChange={(event) => setManualQuery(event.target.value)}
-                placeholder="Search city or area"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            <div className="rounded-full bg-white/80 px-4 py-2 text-xs font-semibold uppercase tracking-[0.25em] text-slate-500 shadow-lg shadow-slate-200/40">
+              {statusCopy}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto grid max-w-6xl gap-8 px-4 pb-14 lg:grid-cols-[1.2fr_0.8fr]">
+        <section className="space-y-8">
+          <div className="rounded-[32px] bg-white/70 p-6 shadow-[0_30px_60px_-40px_rgba(15,23,42,0.35)] backdrop-blur">
+            <MoodSelector
+              selectedMood={selectedMood}
+              onSelect={setSelectedMood}
+            />
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[1fr_0.9fr]">
+            <div className="space-y-6">
+              <Filters
+                minRating={minRating}
+                maxDistance={maxDistance}
+                openNow={openNow}
+                onMinRatingChange={setMinRating}
+                onMaxDistanceChange={setMaxDistance}
+                onOpenNowChange={setOpenNow}
               />
-              <button
-                type="submit"
-                className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
-                disabled={manualLoading}
-              >
-                {manualLoading ? 'Searching...' : 'Search'}
-              </button>
-            </form>
-            {locationStatus === 'loading' ? (
-              <p className="mt-3 text-xs text-slate-500">
-                Detecting location...
-              </p>
-            ) : null}
-          </section>
-          <MapView
-            places={filteredPlaces}
-            center={[coords.lat, coords.lng]}
-            userLocation={coords}
-          />
-        </aside>
-
-        <section className="space-y-6">
-          <MoodSelector selectedMood={selectedMood} onSelect={setSelectedMood} />
-
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-sm font-semibold text-slate-900">
-                {moodTitle}
-              </p>
-              <p className="text-sm text-slate-500">
-                Showing {filteredPlaces.length} places nearby
-              </p>
-              {error ? (
-                <p className="mt-1 text-xs text-amber-600">{error}</p>
-              ) : null}
+              <section className="rounded-3xl bg-white/70 p-6 shadow-[0_25px_50px_-30px_rgba(15,23,42,0.35)] backdrop-blur">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400">
+                      Location
+                    </p>
+                    <p className="mt-2 text-sm text-slate-600">
+                      {locationMessage ||
+                        'We use your location to suggest nearby places.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => requestCurrentLocation(false)}
+                    className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600 transition hover:border-indigo-300 hover:bg-indigo-100"
+                    disabled={locationStatus === 'loading'}
+                  >
+                    Use my current location
+                  </button>
+                </div>
+                <form
+                  onSubmit={handleManualSearch}
+                  className="mt-4 flex flex-col gap-2 sm:flex-row"
+                >
+                  <input
+                    value={manualQuery}
+                    onChange={(event) => setManualQuery(event.target.value)}
+                    placeholder="Search city or area"
+                    className="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm text-slate-700 shadow-sm focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                    disabled={manualLoading}
+                  >
+                    {manualLoading ? 'Searching...' : 'Search'}
+                  </button>
+                </form>
+                {locationStatus === 'loading' ? (
+                  <p className="mt-3 text-xs text-slate-500">
+                    Detecting location...
+                  </p>
+                ) : null}
+              </section>
             </div>
-            <SortDropdown value={sortOrder} onChange={setSortOrder} />
+            <div className="rounded-3xl bg-white/70 p-6 shadow-[0_25px_50px_-30px_rgba(15,23,42,0.35)] backdrop-blur">
+              <div className="flex flex-col gap-4">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {moodTitle}
+                  </p>
+                  <p className="text-sm text-slate-500">
+                    Showing {filteredPlaces.length} places nearby
+                  </p>
+                  {error ? (
+                    <p className="mt-1 text-xs text-amber-600">{error}</p>
+                  ) : null}
+                </div>
+                <SortDropdown value={sortOrder} onChange={setSortOrder} />
+              </div>
+            </div>
           </div>
 
           <PlaceList
@@ -252,6 +272,14 @@ const Home = () => {
             emptyMessage="No places match your filters yet."
           />
         </section>
+
+        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
+          <MapView
+            places={filteredPlaces}
+            center={[coords.lat, coords.lng]}
+            userLocation={coords}
+          />
+        </aside>
       </main>
     </div>
   )

@@ -43,28 +43,30 @@ export const usePlaces = (mood, coords) => {
     try {
       const payload = getMoodPayload(mood, coords)
       const data = await fetchPlacesByMood(payload)
-      const resolvedPlaces = (data?.places ?? []).map((place) => ({
-        id: place.id,
-        name: place.name,
-        rating:
-          Number.isFinite(place.rating) && place.rating > 0
-            ? place.rating
-            : null,
-        distanceKm:
-          Number.isFinite(place.distanceKm) && place.distanceKm >= 0
-            ? place.distanceKm
-            : Number.isFinite(place.distance)
-              ? place.distance
+      const resolvedPlaces = (data?.places ?? [])
+        .map((place) => ({
+          id: place.id,
+          name: place.name,
+          rating:
+            Number.isFinite(place.rating) && place.rating > 0
+              ? place.rating
               : null,
-        openNow: place.openNow ?? null,
-        openHours: place.openHours ?? place.opening_hours ?? null,
-        address: place.address ?? null,
-        location:
-          place.location ??
-          (place.lat != null && place.lng != null
-            ? { lat: place.lat, lng: place.lng }
-            : null),
-      }))
+          distanceKm:
+            Number.isFinite(place.distanceKm) && place.distanceKm >= 0
+              ? place.distanceKm
+              : Number.isFinite(place.distance)
+                ? place.distance
+                : null,
+          openNow: place.openNow ?? null,
+          openHours: place.openHours ?? place.opening_hours ?? null,
+          address: place.address ?? null,
+          location:
+            place.location ??
+            (place.lat != null && place.lng != null
+              ? { lat: place.lat, lng: place.lng }
+              : null),
+        }))
+        .filter((place) => place.name && place.address)
       setPlaces(resolvedPlaces)
     } catch (err) {
       setPlaces([])

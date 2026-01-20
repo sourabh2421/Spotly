@@ -10,7 +10,8 @@ const PlaceCard = ({ place }) => {
   const openStatus =
     place.openNow == null ? 'Hours unknown' : place.openNow ? 'Open now' : 'Closed'
   return (
-    <article className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md">
+    <article className="group relative overflow-hidden rounded-[28px] bg-white/80 p-6 shadow-[0_24px_55px_-35px_rgba(15,23,42,0.45)] transition hover:-translate-y-1 hover:shadow-[0_32px_60px_-30px_rgba(79,70,229,0.35)]">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-300/60 via-sky-300/60 to-emerald-300/60 opacity-70" />
       <div className="flex items-start justify-between gap-4">
         <div>
           <h4 className="text-lg font-semibold text-slate-900">

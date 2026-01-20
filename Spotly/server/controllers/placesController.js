@@ -40,16 +40,23 @@ const buildOverpassQuery = ({ lat, lng, radius, tags }) => {
 const formatAddress = (tags = {}) => {
   if (tags['addr:full']) return tags['addr:full']
 
-  const parts = [
-    tags['addr:housenumber'],
-    tags['addr:street'],
-    tags['addr:city'],
-    tags['addr:state'],
-    tags['addr:postcode'],
-    tags['addr:country'],
-  ].filter(Boolean)
+  const street = [tags['addr:housenumber'], tags['addr:street']]
+    .filter(Boolean)
+    .join(' ')
+  const area =
+    tags['addr:neighbourhood'] || tags['addr:suburb'] || tags['addr:quarter']
+  const city = tags['addr:city'] || tags['addr:town'] || tags['addr:county']
+  const state = tags['addr:state']
 
+  const parts = [street, area, city, state].filter(Boolean)
   return parts.length ? parts.join(', ') : null
+}
+
+const isValidPlaceName = (name) => {
+  if (!name || typeof name !== 'string') return false
+  const normalized = name.trim().toLowerCase()
+  if (!normalized) return false
+  return !['unknown', 'unnamed', 'yes', 'n/a', 'none'].includes(normalized)
 }
 
 const extractLatLng = (element) => {
@@ -74,10 +81,16 @@ const normalizePlace = (element, origin) => {
   const rawRating = Number(tags.rating)
   const rating = Number.isFinite(rawRating) ? rawRating : null
   const elementType = tags.amenity || tags.leisure || tags.office || element.type
+  const name = tags.name ?? null
+  const address = formatAddress(tags)
+
+  if (!isValidPlaceName(name) || !address) {
+    return null
+  }
 
   return {
     id: `${element.type}-${element.id}`,
-    name: tags.name ?? 'Unknown place',
+    name,
     rating,
     distanceKm: Number.isFinite(distanceKm)
       ? Number(distanceKm.toFixed(2))
@@ -89,7 +102,7 @@ const normalizePlace = (element, origin) => {
     lng,
     openNow: null,
     openHours: tags.opening_hours ?? null,
-    address: formatAddress(tags),
+    address,
     location,
     type: elementType ?? null,
     coordinates: location ? { lat: location.lat, lng: location.lng } : null,
@@ -172,7 +185,7 @@ export const getPlaces = async (req, res) => {
 
     elements.forEach((element) => {
       const normalized = normalizePlace(element, origin)
-      if (!normalized.location) return
+      if (!normalized || !normalized.location) return
       if (!uniqueMap.has(normalized.id)) {
         uniqueMap.set(normalized.id, normalized)
       }
